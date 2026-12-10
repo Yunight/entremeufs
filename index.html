@@ -33,14 +33,27 @@
           />
         </h1>
         <p>Raconte-nous tout. C'est 100% anonyme.</p>
-        <div id="stickers" aria-hidden="true"></div>
+        <div id="stickers" aria-hidden="true"><!-- stickers --></div>
       </header>
 
       <main>
-        <form id="formulaire" novalidate>
+        <!-- L'adresse sert de secours : sans JavaScript, la page envoie quand même au Google Form. -->
+        <form
+          id="formulaire"
+          action="%FORMULAIRE%"
+          method="post"
+          rel="noreferrer"
+          autocomplete="off"
+          novalidate
+        >
           <h2>Choisis ton thème</h2>
           <p class="intro">Un seul ou plusieurs, tout part en même temps.</p>
-          <div id="themes"></div>
+          <div id="themes"><!-- themes --></div>
+          <script>
+            // Sur ordinateur le premier thème est déjà ouvert, sur téléphone on montre d'abord la liste.
+            if (matchMedia("(min-width: 64rem)").matches)
+              document.querySelector("details").open = true;
+          </script>
 
           <div class="envoi">
             <p id="erreur" class="alert alert-error" role="alert" hidden></p>
@@ -49,16 +62,10 @@
             </button>
           </div>
           <p class="promesse">Ni nom, ni mail, ni compte.</p>
-          <noscript>
-            <p class="alert">
-              Cette page a besoin de JavaScript.
-              <a
-                class="link"
-                href="https://docs.google.com/forms/d/e/1FAIpQLSe5WK9A7P8hrWibNHE1w6syBEPUZsdVeipEJHR5uDr79BIHag/viewform"
-                >Répondre sur Google Forms</a
-              >
-            </p>
-          </noscript>
+          <div class="brouillon">
+            <p>Ton brouillon reste sur cet appareil jusqu'à l'envoi.</p>
+            <button id="effacer" class="btn btn-ghost" type="button">Tout effacer</button>
+          </div>
         </form>
 
         <section id="merci" tabindex="-1" aria-labelledby="merci-titre" hidden>
@@ -109,6 +116,17 @@
         </footer>
       </main>
     </div>
+
+    <dialog id="confirmer" class="modal" aria-labelledby="confirmer-titre">
+      <form class="modal-box" method="dialog">
+        <h2 id="confirmer-titre">Tout effacer ?</h2>
+        <p>Tes anecdotes non envoyées seront perdues.</p>
+        <div class="modal-action">
+          <button class="btn btn-ghost" value="" autofocus>Garder</button>
+          <button class="btn btn-neutral" value="effacer">Tout effacer</button>
+        </div>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -41,6 +41,11 @@
   --font-voix: "Playfair Display", "Georgia", serif;
 }
 
+/* Le champ actif ne passe jamais sous la barre d'envoi. */
+html:has([data-pret]) {
+  scroll-padding-bottom: 6rem;
+}
+
 /* Hors @layer : ces règles doivent passer devant celles de daisyUI. */
 .page {
   @apply min-h-dvh lg:grid lg:grid-cols-[minmax(22rem,40%)_1fr];
@@ -48,10 +53,10 @@
 
 /* Panneau rose : le logo, façon une de magazine, avec des dessins collés autour. */
 .affiche {
-  @apply relative flex flex-col items-center justify-center gap-4 overflow-hidden bg-primary px-4 pt-18 pb-20 text-center text-primary-content lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:px-8 lg:py-0;
+  @apply relative flex flex-col items-center justify-center gap-2 overflow-hidden bg-primary px-4 pt-10 pb-8 text-center text-primary-content lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:px-8 lg:py-0;
 
   h1 {
-    @apply w-full max-w-sm lg:max-w-lg;
+    @apply w-full max-w-[min(18.75rem,60vh)] sm:max-w-[min(24rem,60vh)] lg:max-w-lg;
   }
 
   h1 img {
@@ -64,19 +69,67 @@
 }
 
 .sticker {
-  @apply absolute block w-(--m) max-w-40 rotate-(--angle) cursor-pointer lg:w-(--d) lg:max-w-56;
+  @apply absolute block w-(--m) max-w-[min(10rem,18vh)] rotate-(--angle) cursor-pointer lg:w-(--d) lg:max-w-56;
 
   img {
     @apply h-auto w-full;
   }
 }
 
+/* À l'arrivée, le logo se pose comme un baiser puis les stickers se collent autour. En CSS, pour
+   partir dès le premier affichage : lancé par le JavaScript, le logo clignotait. */
+@media (prefers-reduced-motion: no-preference) {
+  #logo {
+    animation: baiser 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  .sticker img {
+    animation: colle 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(0.45s + var(--i) * 0.11s);
+  }
+
+  .theme[open] .theme-contenu {
+    animation: deplie 0.25s ease-out;
+  }
+}
+
+@keyframes baiser {
+  from {
+    opacity: 0;
+    scale: 1.7;
+    rotate: -10deg;
+  }
+
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes deplie {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+  }
+}
+
+@keyframes colle {
+  from {
+    scale: 0;
+    rotate: -40deg;
+  }
+}
+
 main {
   @apply mx-auto flex w-full max-w-3xl flex-col px-4 pt-7 sm:px-8 lg:pt-12;
+}
 
-  h2 {
-    @apply font-titre text-4xl leading-tight font-normal lg:text-5xl;
-  }
+h2 {
+  @apply font-titre text-4xl leading-tight font-normal lg:text-5xl;
+}
+
+/* `basculer` (main.ts) s'occupe déjà de garder le titre touché à sa place. */
+#themes {
+  overflow-anchor: none;
 }
 
 .intro {
@@ -85,7 +138,12 @@ main {
 
 /* Un thème : un gros titre qui se déplie. */
 .theme {
-  @apply rounded-none border-b-2 border-neutral;
+  @apply scroll-mt-4 rounded-none border-b-2 border-neutral;
+
+  /* La hauteur change d'un coup : sinon la page bouge encore quand on la fait défiler. */
+  &::details-content {
+    transition: none;
+  }
 }
 
 .theme-titre {
@@ -130,7 +188,11 @@ main {
 }
 
 .theme .textarea {
-  @apply border-neutral bg-white text-base-content placeholder:text-[#6b5a66];
+  @apply field-sizing-content min-h-39 border-neutral bg-white text-base-content placeholder:text-[#6b5a66] aria-invalid:border-error;
+}
+
+.theme-erreur {
+  @apply mt-2 font-bold text-error empty:hidden;
 }
 
 /* La barre d'envoi suit l'écran dès qu'une anecdote est écrite. */
@@ -141,13 +203,21 @@ main {
     @apply sticky bottom-0 z-1;
   }
 
+  /* Sauf pendant qu'on écrit au doigt : avec le clavier ouvert, elle cacherait le texte. */
+  @media (pointer: coarse) {
+    [data-pret]:has(textarea:focus) > & {
+      @apply static;
+    }
+  }
+
   .alert {
     @apply w-full text-base;
   }
 }
 
-main .btn {
-  @apply border-neutral px-7 font-titre text-xl font-normal hover:bg-neutral hover:text-primary;
+main .btn,
+#confirmer .btn {
+  @apply h-12 border-neutral px-7 font-titre text-xl font-normal hover:bg-neutral hover:text-primary aria-busy:pointer-events-none;
 }
 
 .envoi .btn {
@@ -156,6 +226,18 @@ main .btn {
 
 .promesse {
   @apply text-sm;
+}
+
+.brouillon {
+  @apply mt-4 hidden flex-wrap items-center justify-between gap-x-6 gap-y-3 text-sm;
+
+  [data-pret] > & {
+    @apply flex;
+  }
+}
+
+#confirmer p {
+  @apply mt-2 text-base;
 }
 
 #merci {

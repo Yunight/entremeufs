@@ -1,14 +1,3 @@
-import amities from "./dessins/amities.webp";
-import coeur from "./dessins/coeur.webp";
-import dates from "./dessins/dates.webp";
-import droles from "./dessins/droles.webp";
-import evjf from "./dessins/evjf.webp";
-import ex from "./dessins/ex.webp";
-import orgasme from "./dessins/orgasme.webp";
-import trompe from "./dessins/trompe.webp";
-import voisins from "./dessins/voisins.webp";
-import voyage from "./dessins/voyage.webp";
-
 import type { Mouvement } from "./animations.ts";
 
 export type Theme = {
@@ -18,6 +7,7 @@ export type Theme = {
   sousTitre?: string;
   /** Exemple affiché dans le champ vide. */
   invite: string;
+  /** Nom du fichier dans `src/dessins`, sans l'extension. */
   dessin: string;
   /** Façon dont le dessin bouge quand le thème est ouvert. */
   mouvement: Mouvement;
@@ -28,7 +18,7 @@ export const themes: Theme[] = [
     entry: "entry.401669386",
     titre: "Les exs de la muerte",
     invite: "Alors, il a fait quoi ?",
-    dessin: ex,
+    dessin: "ex",
     mouvement: "soupir",
   },
   {
@@ -36,14 +26,14 @@ export const themes: Theme[] = [
     titre: "Découverte incongrue de l'orgasme",
     sousTitre: "Je veux des anecdotes drôles de comment tu as découvert ton premier orgasme lol",
     invite: "C'était où, quand, comment ?",
-    dessin: orgasme,
+    dessin: "orgasme",
     mouvement: "envol",
   },
   {
     entry: "entry.1863399356",
     titre: "Pires anecdotes de voisins",
     invite: "Qu'est-ce qu'ils ont encore fait ?",
-    dessin: voisins,
+    dessin: "voisins",
     mouvement: "tremblement",
   },
   {
@@ -51,7 +41,7 @@ export const themes: Theme[] = [
     titre: "Pires anecdotes d'EVJF",
     sousTitre: "C'est pas vrmt girl girl finalement",
     invite: "À quel moment ça a dérapé ?",
-    dessin: evjf,
+    dessin: "evjf",
     mouvement: "saut",
   },
   {
@@ -59,14 +49,14 @@ export const themes: Theme[] = [
     titre: "Vos anecdotes drôles",
     sousTitre: "Hontes, bourdes, etc.",
     invite: "La honte de ta vie, c'était quoi ?",
-    dessin: droles,
+    dessin: "droles",
     mouvement: "fouRire",
   },
   {
     entry: "entry.2024434875",
     titre: "Les pires dates",
     invite: "À quel moment t'as voulu partir ?",
-    dessin: dates,
+    dessin: "dates",
     mouvement: "courbette",
   },
   {
@@ -74,7 +64,7 @@ export const themes: Theme[] = [
     titre: "Les amitiés toxiques",
     sousTitre: "Le pire vice de tes potes, les crasses entre copines",
     invite: "Elle t'a fait quoi ?",
-    dessin: amities,
+    dessin: "amities",
     mouvement: "danse",
   },
   {
@@ -82,14 +72,14 @@ export const themes: Theme[] = [
     titre: "Comment j'ai découvert qu'il me trompait",
     sousTitre: "Anecdotes insolites svp",
     invite: "Comment tu l'as grillé ?",
-    dessin: trompe,
+    dessin: "trompe",
     mouvement: "vibreur",
   },
   {
     entry: "entry.1918765281",
     titre: "Ma pire anecdote de voyage",
     invite: "Ça s'est passé où ?",
-    dessin: voyage,
+    dessin: "voyage",
     mouvement: "balancier",
   },
   {
@@ -97,7 +87,7 @@ export const themes: Theme[] = [
     titre: "Vos courriers du cœur",
     sousTitre: "Raconte-nous ton problème ma puce",
     invite: "Dis-nous tout",
-    dessin: coeur,
+    dessin: "coeur",
     mouvement: "battement",
   },
 ];

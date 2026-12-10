@@ -1,4 +1,4 @@
-import { animate, hover, inView, press, stagger } from "motion";
+import { animate, hover, inView, press } from "motion";
 
 /** Une boucle par dessin, jouée tant que le thème est ouvert. */
 const MOUVEMENTS = {
@@ -36,39 +36,46 @@ export type Mouvement = keyof typeof MOUVEMENTS;
 
 const RESSORT = { type: "spring", stiffness: 420, damping: 17 } as const;
 
+type Boucle = ReturnType<typeof animate>;
+
+/** Tout ce qui tourne en boucle, pour pouvoir le calmer pendant qu'on écrit. */
+const enBoucle = new Set<Boucle>();
+let pause = false;
+
+function tourner(boucle: Boucle): Boucle {
+  enBoucle.add(boucle);
+  if (pause) boucle.pause();
+  return boucle;
+}
+
+export function apaiser(oui: boolean): void {
+  if (oui === pause) return;
+  pause = oui;
+  for (const boucle of enBoucle) {
+    if (oui) boucle.pause();
+    else boucle.play();
+  }
+}
+
 /** Respecte le réglage « réduire les animations » du téléphone. */
-const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** À l'arrivée : le logo se pose comme un baiser, puis les stickers se collent autour. */
-export function animerArrivee(logo: HTMLElement, stickers: HTMLElement[]): void {
+/** Les stickers flottent et réagissent au doigt. Leur arrivée, elle, est en CSS. */
+export function animerStickers(stickers: HTMLElement[]): void {
   if (calme) return;
-
-  animate(
-    logo,
-    { scale: [1.7, 1], rotate: [-10, 0], opacity: [0, 1] },
-    { ...RESSORT, stiffness: 260, opacity: { duration: 0.15 } },
-  );
-
-  // Trois boîtes emboîtées pour que colle, flottement et survol ne se marchent pas dessus.
-  const images = stickers
-    .map((sticker) => sticker.querySelector("img"))
-    .filter((img) => img !== null);
-  animate(
-    images,
-    { scale: [0, 1], rotate: [-40, 0] },
-    { ...RESSORT, delay: stagger(0.11, { startDelay: 0.45 }) },
-  );
 
   stickers.forEach((sticker, i) => {
     const flotteur = sticker.firstElementChild;
     if (flotteur) {
-      animate(
-        flotteur,
-        { y: [0, -9, 0], rotate: [0, i % 2 ? 4 : -4, 0] },
-        { duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" },
+      tourner(
+        animate(
+          flotteur,
+          { y: [0, -9, 0], rotate: [0, i % 2 ? 4 : -4, 0] },
+          { duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" },
+        ),
       );
     }
-    const img = images[i];
+    const img = sticker.querySelector("img");
     if (!img) return;
     hover(sticker, () => {
       animate(img, { scale: 1.16, rotate: i % 2 ? -8 : 8 }, RESSORT);
@@ -85,8 +92,12 @@ export function animerArrivee(logo: HTMLElement, stickers: HTMLElement[]): void 
 export function animerVignettes(vignettes: HTMLElement[]): void {
   if (calme) return;
   for (const vignette of vignettes) {
+    const titre = vignette.closest("summary");
+    // Déjà à l'écran : la cacher pour la recoller la ferait clignoter.
+    if (!titre || titre.getBoundingClientRect().top < window.innerHeight) continue;
+    animate(vignette, { scale: 0 }, { duration: 0 });
     inView(
-      vignette,
+      titre,
       () => {
         animate(vignette, { scale: [0, 1], rotate: [-35, 0] }, { ...RESSORT, delay: 0.05 });
       },
@@ -95,7 +106,6 @@ export function animerVignettes(vignettes: HTMLElement[]): void {
   }
 }
 
-type Boucle = ReturnType<typeof animate>;
 const boucles = new WeakMap<HTMLElement, Boucle>();
 
 /** Le dessin saute de sa place dans le titre jusqu'à sa grande taille, puis prend vie. */
@@ -124,7 +134,7 @@ export async function reveiller(
   const [images, reglages] = MOUVEMENTS[mouvement];
   boucles.set(
     dessin,
-    animate(dessin, { ...images }, { ...reglages, repeat: Infinity, ease: "easeInOut" }),
+    tourner(animate(dessin, { ...images }, { ...reglages, repeat: Infinity, ease: "easeInOut" })),
   );
 }
 
@@ -132,6 +142,7 @@ export function endormir(dessin: HTMLElement): void {
   const boucle = boucles.get(dessin);
   if (!boucle) return;
   boucles.delete(dessin);
+  enBoucle.delete(boucle);
   boucle.cancel();
 }
 

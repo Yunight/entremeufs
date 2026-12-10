@@ -1,15 +1,18 @@
 import "./style.css";
 import {
-  animerArrivee,
+  animerStickers,
   animerVignettes,
+  apaiser,
+  calme,
   endormir,
   fairePleuvoir,
+  type Mouvement,
   rebondir,
   refuser,
   reveiller,
 } from "./animations.ts";
+import { garderBrouillon, lireBrouillon } from "./brouillon.ts";
 import { envoyer, preparerEnvoi } from "./envoi.ts";
-import { type Theme, themes } from "./themes.ts";
 
 function trouver<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -24,50 +27,12 @@ const erreur = trouver("erreur");
 const merci = trouver("merci");
 const panneau = trouver("stickers");
 const encore = trouver<HTMLButtonElement>("encore");
+const confirmer = trouver<HTMLDialogElement>("confirmer");
 
-/** Sur ordinateur le premier thème est déjà ouvert, sur téléphone on montre d'abord la liste. */
-const grandEcran = window.matchMedia("(min-width: 64rem)").matches;
-
-function afficherTheme({ entry, titre, sousTitre, invite, dessin }: Theme, i: number): string {
-  return `
-    <details class="theme collapse collapse-plus" name="theme" ${i === 0 && grandEcran ? "open" : ""}>
-      <summary class="theme-titre collapse-title">
-        <img class="theme-vignette" src="${dessin}" alt="" />
-        <span id="titre-${i}">${titre}</span>
-        <span class="theme-ecrit badge badge-neutral">Écrit</span>
-      </summary>
-      <div class="theme-contenu collapse-content">
-        <img class="theme-dessin" src="${dessin}" alt="" />
-        <div>
-          ${sousTitre ? `<p class="theme-sous-titre" id="sous-titre-${i}">${sousTitre}</p>` : ""}
-          <textarea
-            class="textarea textarea-lg w-full"
-            name="${entry}"
-            rows="5"
-            placeholder="${invite}"
-            aria-labelledby="titre-${i}"
-            ${sousTitre ? `aria-describedby="sous-titre-${i}"` : ""}
-          ></textarea>
-        </div>
-      </div>
-    </details>`;
-}
-
-/** Dessins collés autour du logo : place, inclinaison, largeur sur mobile (--m) et ordinateur (--d). */
-const STICKERS = [
-  { theme: 7, style: "left:3%; top:3%; --angle:-8deg; --m:23%; --d:36%" },
-  { theme: 3, style: "right:3%; top:3%; --angle:7deg; --m:20%; --d:32%" },
-  { theme: 8, style: "left:4%; bottom:4%; --angle:6deg; --m:21%; --d:30%" },
-  { theme: 6, style: "right:6%; bottom:4%; --angle:-6deg; --m:14%; --d:18%" },
-];
-
-panneau.innerHTML = STICKERS.map(
-  ({ theme, style }) =>
-    `<span class="sticker" style="${style}"><span class="block"><img src="${themes[theme].dessin}" alt="" /></span></span>`,
-).join("");
-
-liste.innerHTML = themes.map(afficherTheme).join("");
+const details = [...liste.querySelectorAll("details")];
 const champs = [...liste.querySelectorAll("textarea")];
+const vignettes = [...liste.querySelectorAll<HTMLImageElement>(".theme-vignette")];
+const stickers = [...panneau.querySelectorAll<HTMLElement>(".sticker")];
 
 function lireReponses(): URLSearchParams | null {
   return preparerEnvoi(champs.map((champ): [string, string] => [champ.name, champ.value]));
@@ -84,46 +49,92 @@ function actualiser(): void {
   if (nombre > 0 && !pretAvant) rebondir(bouton);
 }
 
+/** Le champ grandit avec le texte, là où le navigateur ne sait pas le faire seul. */
+const grandirAuto = CSS.supports("field-sizing", "content");
+function grandir(champ: HTMLTextAreaElement): void {
+  if (grandirAuto || champ.scrollHeight <= champ.clientHeight) return;
+  champ.style.height = `${champ.scrollHeight + champ.offsetHeight - champ.clientHeight}px`;
+}
+
+/** Efface tout, à l'écran comme dans le brouillon. */
+function vider(): void {
+  formulaire.reset();
+  garderBrouillon(null);
+  for (const champ of champs) champ.style.height = "";
+  actualiser();
+}
+
 function signaler(message: string): void {
   erreur.textContent = message;
   erreur.hidden = message === "";
 }
 
+function signalerChamp(champ: HTMLTextAreaElement, message: string): void {
+  champ.ariaInvalid = message ? "true" : null;
+  if (champ.nextElementSibling) champ.nextElementSibling.textContent = message;
+}
+
+/** Rien n'est écrit : on ouvre un thème et on le dit sous son champ. */
+function demanderUnTexte(): void {
+  refuser(bouton);
+  const theme = details.find(({ open }) => open) ?? details[0];
+  const champ = theme.querySelector("textarea");
+  if (!champ) return;
+  theme.open = true;
+  signalerChamp(champ, "Écris au moins une anecdote avant d'envoyer.");
+  champ.focus({ preventScroll: true });
+  theme.scrollIntoView({ block: "center" });
+}
+
+function occuper(oui: boolean): void {
+  bouton.ariaBusy = oui ? "true" : null;
+  liste.inert = oui;
+  if (oui) {
+    bouton.innerHTML = `<span class="loading loading-spinner" aria-hidden="true"></span> Envoi en cours…`;
+  }
+}
+
+/** Ouvre ou ferme un thème sans que son titre bouge : l'ancien thème se referme au-dessus. */
+function basculer(theme: HTMLDetailsElement): void {
+  const avant = theme.getBoundingClientRect().top;
+  theme.open = !theme.open;
+  const decalage = theme.getBoundingClientRect().top - avant;
+  window.scrollBy({ top: decalage, behavior: "instant" });
+}
+
 formulaire.addEventListener("input", () => {
   signaler("");
+  for (const champ of champs) {
+    signalerChamp(champ, "");
+    grandir(champ);
+  }
+  garderBrouillon(lireReponses());
   actualiser();
 });
 
 formulaire.addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
+  if (bouton.ariaBusy) return;
   const corps = lireReponses();
   if (!corps) {
-    refuser(bouton);
-    signaler("Écris au moins une anecdote avant d'envoyer.");
-    const premier = liste.querySelector("details[open]") ?? liste.querySelector("details");
-    premier?.setAttribute("open", "");
-    // Le champ n'accepte le curseur qu'une fois le thème déplié.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => premier?.querySelector("textarea")?.focus()),
-    );
+    demanderUnTexte();
     return;
   }
 
   signaler("");
-  bouton.disabled = true;
-  bouton.textContent = "Envoi en cours...";
+  occuper(true);
   try {
     await envoyer(corps);
-    formulaire.reset();
+    vider();
     formulaire.hidden = true;
     merci.hidden = false;
     merci.scrollIntoView({ block: "start" });
     merci.focus({ preventScroll: true });
-    void fairePleuvoir(themes.map(({ dessin }) => dessin));
+    void fairePleuvoir(vignettes.map(({ src }) => src));
   } catch {
     signaler("Ça n'est pas parti. Vérifie ta connexion et réessaie, ton texte est toujours là.");
   } finally {
-    bouton.disabled = false;
+    occuper(false);
     actualiser();
   }
 });
@@ -134,25 +145,61 @@ encore.addEventListener("click", () => {
   liste.querySelector("summary")?.focus();
 });
 
-window.addEventListener("beforeunload", (evenement) => {
-  if (lireReponses()) evenement.preventDefault();
+trouver("effacer").addEventListener("click", () => {
+  confirmer.returnValue = "";
+  confirmer.showModal();
+});
+confirmer.addEventListener("close", () => {
+  if (confirmer.returnValue !== "effacer") return;
+  vider();
+  liste.querySelector("summary")?.focus();
 });
 
-animerArrivee(trouver("logo"), [...panneau.querySelectorAll<HTMLElement>(".sticker")]);
-animerVignettes([...liste.querySelectorAll<HTMLElement>(".theme-vignette")]);
+// Les dessins se calment pendant qu'on écrit.
+liste.addEventListener("focusin", ({ target }) => apaiser(target instanceof HTMLTextAreaElement));
+liste.addEventListener("focusout", () => apaiser(false));
 
-liste.querySelectorAll("details").forEach((details, i) => {
-  const dessin = details.querySelector<HTMLElement>(".theme-dessin");
-  const vignette = details.querySelector<HTMLElement>(".theme-vignette");
-  if (!dessin || !vignette) return;
+for (const sticker of stickers) {
+  sticker.addEventListener("click", () => {
+    const theme = details[Number(sticker.dataset.themeCible)];
+    theme.open = true;
+    theme.querySelector("summary")?.focus({ preventScroll: true });
+    theme.scrollIntoView({ block: "start", behavior: calme ? "instant" : "smooth" });
+  });
+}
+
+for (const theme of details) {
+  const titre = theme.querySelector("summary");
+  const champ = theme.querySelector("textarea");
+  const dessin = theme.querySelector<HTMLElement>(".theme-dessin");
+  const vignette = theme.querySelector<HTMLElement>(".theme-vignette");
+  if (!titre || !champ || !dessin || !vignette) continue;
 
   // Position de la vignette juste avant l'ouverture : c'est de là que part le grand dessin.
   let depart: DOMRect | undefined;
-  details.querySelector("summary")?.addEventListener("click", () => {
-    depart = details.open ? undefined : vignette.getBoundingClientRect();
+  titre.addEventListener("click", (evenement) => {
+    evenement.preventDefault();
+    depart = theme.open ? undefined : vignette.getBoundingClientRect();
+    basculer(theme);
   });
-  details.addEventListener("toggle", () => {
-    if (details.open) void reveiller(dessin, themes[i].mouvement, depart);
-    else endormir(dessin);
-  });
-});
+
+  const suivre = (): void => {
+    if (!theme.open) {
+      endormir(dessin);
+      return;
+    }
+    void reveiller(dessin, theme.dataset.mouvement as Mouvement, depart);
+    grandir(champ);
+  };
+  theme.addEventListener("toggle", suivre);
+  if (theme.open) suivre();
+}
+
+const brouillon = lireBrouillon();
+for (const champ of champs) champ.value = brouillon.get(champ.name) ?? "";
+const repris = champs.find(({ value }) => value)?.closest("details");
+if (repris) repris.open = true;
+actualiser();
+
+animerStickers(stickers);
+animerVignettes(vignettes);

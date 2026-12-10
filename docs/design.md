@@ -21,9 +21,15 @@ téléphone, depuis le lien de la bio Instagram.
 - Panneau rose avec le logo, puis les 10 thèmes en gros titres dépliables, un dessin par thème.
 - On peut répondre à plusieurs thèmes, tout part en un seul envoi.
 - Rien n'est obligatoire, mais il faut au moins une anecdote pour envoyer.
-- États prévus : champ vide, envoi en cours, panne réseau (le texte est conservé), merci.
-- Le texte en cours n'est jamais enregistré sur l'appareil, pour rester anonyme sur un téléphone
-  partagé. Une alerte prévient si on quitte la page avant d'envoyer.
+- États prévus : champ vide (l'erreur s'affiche sous le champ), envoi en cours, panne réseau (le
+  texte est conservé), merci.
+- Le texte en cours est gardé sur l'appareil (`localStorage`), car l'alerte « tu quittes la page » ne
+  marche pas sur iPhone. Pour rester discret sur un téléphone partagé, il est effacé à l'envoi ou
+  avec « Tout effacer », et n'est jamais réaffiché après 24 h.
+- Toucher un thème laisse son titre en place, même si un autre thème se referme au-dessus.
+- Pendant qu'on écrit : le champ grandit avec le texte, les dessins s'arrêtent de bouger et, au
+  doigt, le bouton d'envoi ne suit plus l'écran (avec le clavier ouvert, il cachait le texte).
+- Les stickers du haut ouvrent leur thème, à la souris ou au doigt. Au clavier, on passe par la liste.
 
 ## Identité
 
@@ -40,7 +46,8 @@ téléphone, depuis le lien de la bio Instagram.
 
 ## Modifier la page
 
-- Thèmes, sous-titres, dessins : `src/themes.ts`. Chaque thème porte l'identifiant `entry.…` de sa
+- Thèmes, sous-titres, dessins : `src/themes.ts`. Ils sont écrits dans la page à la construction
+  (`src/rendu.ts`), pour que rien ne bouge au chargement. Chaque thème porte l'identifiant `entry.…` de sa
   question dans le Google Form.
 - Adresse du formulaire : `src/envoi.ts`.
 - Mouvements des dessins : `src/animations.ts`.
