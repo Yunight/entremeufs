@@ -1,0 +1,202 @@
+@import "@fontsource/anton/latin-400.css";
+@import "@fontsource/playfair-display/latin-400-italic.css";
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "entremeufs";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffe5f5;
+  --color-base-200: #ffd1ed;
+  --color-base-300: #ffb3e1;
+  --color-base-content: #141114;
+  --color-primary: #ff66c4;
+  --color-primary-content: #141114;
+  --color-secondary: #ffffff;
+  --color-secondary-content: #141114;
+  --color-accent: #ff66c4;
+  --color-accent-content: #141114;
+  --color-neutral: #141114;
+  --color-neutral-content: #ffe5f5;
+  --color-error: #b3003f;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-titre: "Anton", "Impact", sans-serif;
+  --font-voix: "Playfair Display", "Georgia", serif;
+}
+
+/* Hors @layer : ces règles doivent passer devant celles de daisyUI. */
+.page {
+  @apply min-h-dvh lg:grid lg:grid-cols-[minmax(22rem,40%)_1fr];
+}
+
+/* Panneau rose : le logo, façon une de magazine, avec des dessins collés autour. */
+.affiche {
+  @apply relative flex flex-col items-center justify-center gap-4 overflow-hidden bg-primary px-4 pt-18 pb-20 text-center text-primary-content lg:sticky lg:top-0 lg:h-dvh lg:gap-6 lg:px-8 lg:py-0;
+
+  h1 {
+    @apply w-full max-w-sm lg:max-w-lg;
+  }
+
+  h1 img {
+    @apply h-auto w-full;
+  }
+
+  > p {
+    @apply relative max-w-52 font-voix text-xl leading-snug text-balance lining-nums italic lg:max-w-none lg:text-2xl;
+  }
+}
+
+.sticker {
+  @apply absolute block w-(--m) max-w-40 rotate-(--angle) cursor-pointer lg:w-(--d) lg:max-w-56;
+
+  img {
+    @apply h-auto w-full;
+  }
+}
+
+main {
+  @apply mx-auto flex w-full max-w-3xl flex-col px-4 pt-7 sm:px-8 lg:pt-12;
+
+  h2 {
+    @apply font-titre text-4xl leading-tight font-normal lg:text-5xl;
+  }
+}
+
+.intro {
+  @apply mt-1 mb-3 text-base;
+}
+
+/* Un thème : un gros titre qui se déplie. */
+.theme {
+  @apply rounded-none border-b-2 border-neutral;
+}
+
+.theme-titre {
+  @apply flex min-h-20 items-center gap-3 py-2 ps-0 pe-9 font-titre text-2xl leading-tight font-normal transition-colors hover:text-[#a30068] focus-visible:outline-offset-[-2px] sm:gap-4 sm:text-3xl;
+
+  /* Le + de daisyUI, recentré. */
+  &::after {
+    @apply end-1 top-1/2 h-auto -translate-y-1/2 text-3xl leading-none;
+  }
+}
+
+.theme-vignette {
+  @apply size-16 shrink-0 object-contain transition-[scale,rotate] duration-200 ease-out;
+
+  .theme-titre:hover & {
+    @apply scale-115 -rotate-6;
+  }
+
+  .theme[open] & {
+    @apply hidden;
+  }
+}
+
+.theme-ecrit {
+  @apply ms-auto hidden font-sans text-sm;
+
+  .theme[data-ecrit] & {
+    @apply inline-flex;
+  }
+}
+
+.theme-contenu {
+  @apply grid gap-4 px-0 sm:grid-cols-[11rem_1fr] sm:gap-6;
+}
+
+.theme-dessin {
+  @apply mx-auto h-36 w-auto max-w-full object-contain py-1 sm:h-48;
+}
+
+.theme-sous-titre {
+  @apply mb-3 font-voix text-lg leading-snug italic;
+}
+
+.theme .textarea {
+  @apply border-neutral bg-white text-base-content placeholder:text-[#6b5a66];
+}
+
+/* La barre d'envoi suit l'écran dès qu'une anecdote est écrite. */
+.envoi {
+  @apply flex flex-col gap-3 bg-base-100 py-4 sm:items-start;
+
+  [data-pret] > & {
+    @apply sticky bottom-0 z-1;
+  }
+
+  .alert {
+    @apply w-full text-base;
+  }
+}
+
+main .btn {
+  @apply border-neutral px-7 font-titre text-xl font-normal hover:bg-neutral hover:text-primary;
+}
+
+.envoi .btn {
+  @apply w-full sm:w-auto;
+}
+
+.promesse {
+  @apply text-sm;
+}
+
+#merci {
+  @apply flex flex-col items-start gap-4 py-4 outline-none;
+
+  &[hidden] {
+    display: none;
+  }
+
+  img {
+    @apply h-64 w-auto;
+  }
+
+  p {
+    @apply font-voix text-xl leading-snug italic;
+  }
+}
+
+main footer {
+  @apply mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-8 text-base;
+
+  nav {
+    @apply flex gap-3;
+  }
+
+  .btn {
+    @apply size-12 px-0;
+  }
+}
+
+/* Pluie de dessins après l'envoi. */
+.pluie {
+  @apply pointer-events-none fixed inset-0 z-2 overflow-hidden;
+
+  img {
+    @apply absolute top-full w-28 sm:w-36;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 1ms !important;
+  }
+}
