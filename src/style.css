@@ -195,6 +195,11 @@ h2 {
   @apply mt-2 font-bold text-error empty:hidden;
 }
 
+/* Hors de l'écran plutôt que masqué : un robot repère un champ masqué. */
+.piege {
+  @apply absolute -left-[9999px];
+}
+
 /* La barre d'envoi suit l'écran dès qu'une anecdote est écrite. */
 .envoi {
   @apply flex flex-col gap-3 bg-base-100 py-4 sm:items-start;

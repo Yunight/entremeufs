@@ -18,6 +18,13 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <noscript>
+      <style>
+        #formulaire {
+          display: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div class="page">
@@ -37,15 +44,10 @@
       </header>
 
       <main>
-        <!-- L'adresse sert de secours : sans JavaScript, la page envoie quand même au Google Form. -->
-        <form
-          id="formulaire"
-          action="%FORMULAIRE%"
-          method="post"
-          rel="noreferrer"
-          autocomplete="off"
-          novalidate
-        >
+        <noscript><p class="alert">Active JavaScript pour raconter ton anecdote.</p></noscript>
+        <!-- Pas d'adresse d'envoi ici : un robot pourrait s'en servir sans passer par le piège.
+             `onsubmit` bloque l'envoi tant que le JavaScript n'est pas chargé. -->
+        <form id="formulaire" onsubmit="return false;" autocomplete="off" novalidate>
           <h2>Choisis ton thème</h2>
           <p class="intro">Un seul ou plusieurs, tout part en même temps.</p>
           <div id="themes"><!-- themes --></div>
@@ -54,6 +56,19 @@
             if (matchMedia("(min-width: 64rem)").matches)
               document.querySelector("details").open = true;
           </script>
+
+          <!-- Piège à robots : invisible pour les gens, tentant pour un robot qui remplit tout. -->
+          <div class="piege" aria-hidden="true">
+            <label for="piege">Laisse ce champ vide</label>
+            <input
+              id="piege"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+            />
+          </div>
 
           <div class="envoi">
             <p id="erreur" class="alert alert-error" role="alert" hidden></p>
@@ -69,7 +84,7 @@
         </form>
 
         <section id="merci" tabindex="-1" aria-labelledby="merci-titre" hidden>
-          <img src="/src/dessins/orgasme.webp" alt="" width="465" height="640" />
+          <img src="/src/dessins/orgasme.webp" alt="" width="465" height="640" loading="lazy" />
           <h2 id="merci-titre">C'est bien reçu, merci ma puce</h2>
           <p>Rendez-vous lundi, peut-être avec ton histoire dans l'épisode.</p>
           <button id="encore" class="btn btn-primary btn-lg" type="button">

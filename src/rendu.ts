@@ -46,6 +46,6 @@ export const themesHtml = themes.map(afficherTheme).join("");
 export const stickersHtml = STICKERS.map(
   ({ theme, style }, i) => `
     <span class="sticker" data-theme-cible="${theme}" tabindex="-1" style="${style}; --i:${i}"
-      ><span class="block"><img src="${image(themes[theme])}" alt="" fetchpriority="low" /></span
+      ><span class="block"><img src="${image(themes[theme])}" alt="" loading="lazy" /></span
     ></span>`,
 ).join("");

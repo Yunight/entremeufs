@@ -29,6 +29,9 @@ téléphone, depuis le lien de la bio Instagram.
 - Toucher un thème laisse son titre en place, même si un autre thème se referme au-dessus.
 - Pendant qu'on écrit : le champ grandit avec le texte, les dessins s'arrêtent de bouger et, au
   doigt, le bouton d'envoi ne suit plus l'écran (avec le clavier ouvert, il cachait le texte).
+- Un piège à robots (champ invisible `website`) bloque l'envoi s'il est rempli. Il est vidé aussitôt,
+  pour qu'une vraie personne piégée par une extension puisse réessayer. Il n'arrête pas un robot qui
+  posterait directement au Google Form : c'est pour ça que l'adresse n'est pas dans le HTML.
 - Les stickers du haut ouvrent leur thème, à la souris ou au doigt. Au clavier, on passe par la liste.
 
 ## Identité

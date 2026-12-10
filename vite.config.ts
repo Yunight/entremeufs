@@ -1,6 +1,5 @@
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, type Plugin } from "vite-plus";
-import { FORMULAIRE } from "./src/envoi.ts";
 import { stickersHtml, themesHtml } from "./src/rendu.ts";
 
 /** Écrit les thèmes dans la page à la construction : au chargement, rien n'apparaît après coup. */
@@ -9,10 +8,7 @@ const themesDansLaPage: Plugin = {
   transformIndexHtml: {
     order: "pre",
     handler: (html) =>
-      html
-        .replace("%FORMULAIRE%", FORMULAIRE)
-        .replace("<!-- stickers -->", stickersHtml)
-        .replace("<!-- themes -->", themesHtml),
+      html.replace("<!-- stickers -->", stickersHtml).replace("<!-- themes -->", themesHtml),
   },
 };
 

@@ -28,6 +28,7 @@ const merci = trouver("merci");
 const panneau = trouver("stickers");
 const encore = trouver<HTMLButtonElement>("encore");
 const confirmer = trouver<HTMLDialogElement>("confirmer");
+const piege = trouver<HTMLInputElement>("piege");
 
 const details = [...liste.querySelectorAll("details")];
 const champs = [...liste.querySelectorAll("textarea")];
@@ -118,6 +119,12 @@ formulaire.addEventListener("submit", async (evenement) => {
   const corps = lireReponses();
   if (!corps) {
     demanderUnTexte();
+    return;
+  }
+  if (piege.value) {
+    // Vidé aussitôt : si une extension l'a rempli chez une vraie personne, réessayer suffit.
+    piege.value = "";
+    signaler("Ça n'est pas parti. Réessaie, ton texte est toujours là.");
     return;
   }
 
