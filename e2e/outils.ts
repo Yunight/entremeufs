@@ -1,5 +1,8 @@
 import { type BrowserContext, expect, type Page, test as base } from "@playwright/test";
 
+/** Adresse qu'un test essaie de contacter pour vérifier que la CSP la bloque. */
+export const ESPION = "https://example.com/espion";
+
 /** Ce que la page a posté au Google Form pendant le test. */
 export type Envois = URLSearchParams[];
 
@@ -34,8 +37,9 @@ export const test = base.extend<{ envois: Envois }>({
     page.on("pageerror", (erreur) => erreurs.push(erreur.message));
     page.on("console", (message) => {
       const { url } = message.location();
-      // Les pannes d'envoi au Google Form sont provoquées exprès par certains tests.
-      if (message.type() === "error" && !url.startsWith("https://docs.google.com/")) {
+      // Provoqués exprès : pannes d'envoi au Google Form, envoi bloqué par la CSP (securite.e2e.ts).
+      const attendu = url.startsWith("https://docs.google.com/") || message.text().includes(ESPION);
+      if (message.type() === "error" && !attendu) {
         erreurs.push(`${message.text()} ${url}`);
       }
     });

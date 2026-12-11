@@ -70,6 +70,22 @@ téléphone, depuis le lien de la bio Instagram.
   Textes et dessins de la modale : `index.html` (`#bd`).
 - Mouvements des dessins : `src/animations.ts`.
 
+## Sécurité et confidentialité
+
+- Aucun service tiers : polices et images sont servies par le site, sans traceur ni statistiques.
+  Seul le Google Form reçoit quelque chose (testé).
+- Politique de sécurité (CSP) ajoutée à la construction (`vite.config.ts`) : seuls les scripts du
+  site s'exécutent, et la page ne peut rien envoyer ailleurs qu'au Google Form. GitHub Pages ne
+  permettant pas d'en-têtes, elle est en balise `<meta>` (l'interdiction d'être affiché dans un
+  cadre ne peut donc pas être posée).
+- Rien de ce qu'écrit une personne n'est réinjecté dans la page comme du HTML.
+- L'envoi part sans cookie ni page d'origine. Google voit tout de même l'adresse IP de l'envoi,
+  comme pour tout Google Form : « anonyme » veut dire que le podcast ne sait pas qui écrit.
+- Le Google Form doit rester sans connexion obligatoire ni collecte d'adresse mail : s'il en
+  demandait une, les envois échoueraient sans que la page puisse le voir.
+- Sur GitHub, seule l'étape de publication a le droit de publier ; celle qui installe les paquets
+  et lance les tests est en lecture seule.
+
 ## Tests
 
 - `pnpm test` : la logique (envoi, brouillon, règles de la modale), en quelques millisecondes.
