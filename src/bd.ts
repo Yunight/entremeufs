@@ -1,5 +1,6 @@
-/** Lien du bouton « Je réserve ». Provisoire : le shop, en attendant la page de précommande. */
-export const RESERVATION = "https://entremeufspodcast.com";
+/** Lien du bouton « Je réserve ». Provisoire : la fiche Google Livres, en attendant la précommande. */
+export const RESERVATION =
+  "https://books.google.fr/books/about/L_Amour_c_est_quoi_ce_bordel_Histoires_v.html?id=Qm03EgAAQBAJ&redir_esc=y";
 
 /** La modale s'arrête le lendemain de la sortie, à minuit (heure de l'appareil). */
 const FIN = new Date(2027, 1, 5).getTime();
