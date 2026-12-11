@@ -142,6 +142,31 @@
         </div>
       </form>
     </dialog>
+    <!-- Annonce de la BD : ouverte par main.ts avant la sortie (voir src/bd.ts). -->
+    <dialog id="bd" class="modal" aria-labelledby="bd-titre" aria-describedby="bd-texte">
+      <div class="modal-box bd-boite">
+        <div class="bd-dessins" aria-hidden="true">
+          <img src="/src/dessins/ex.webp" alt="" width="120" />
+          <img src="/src/dessins/coeur.webp" alt="" width="120" />
+          <img src="/src/dessins/dates.webp" alt="" width="120" />
+        </div>
+        <p class="bd-tampon">4 février 2027</p>
+        <p class="bd-accroche">Grande nouvelle ma puce</p>
+        <h2 id="bd-titre">La BD Entre Meufs arrive</h2>
+        <p id="bd-texte">Sortie le 4 février 2027. Réserve ton exemplaire dès maintenant.</p>
+        <div class="modal-action">
+          <a id="bd-reserver" class="btn btn-neutral" target="_blank" rel="noopener" autofocus
+            >Je réserve</a
+          >
+          <form method="dialog">
+            <button class="btn btn-ghost" value="plus-tard">Plus tard</button>
+          </form>
+        </div>
+      </div>
+      <form method="dialog" class="modal-backdrop">
+        <button value="plus-tard" tabindex="-1">Fermer</button>
+      </form>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

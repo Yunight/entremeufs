@@ -34,6 +34,15 @@ téléphone, depuis le lien de la bio Instagram.
   posterait directement au Google Form : c'est pour ça que l'adresse n'est pas dans le HTML.
 - Les stickers du haut ouvrent leur thème, à la souris ou au doigt. Au clavier, on passe par la liste.
 
+## Annonce de la BD
+
+- Une modale s'ouvre 1,5 s après l'arrivée (le temps que le logo se pose), jusqu'au jour de sortie
+  (4 février 2027) inclus. Jamais par-dessus quelqu'un qui a déjà commencé à écrire.
+- « Je réserve » ouvre le lien dans un nouvel onglet, et la modale ne revient plus. « Plus tard »,
+  Échap ou un clic à côté la font revenir 3 jours après.
+- Style « case de BD » : rose bordé de noir avec une ombre pleine, trois dessins qui dépassent, la
+  date en tampon noir.
+
 ## Identité
 
 - Rose du logo `#FF66C4`, rose pâle `#FFE5F5`, noir `#141114`, blanc. Le rose du Google Form
@@ -53,6 +62,8 @@ téléphone, depuis le lien de la bio Instagram.
   (`src/rendu.ts`), pour que rien ne bouge au chargement. Chaque thème porte l'identifiant `entry.…` de sa
   question dans le Google Form.
 - Adresse du formulaire : `src/envoi.ts`.
+- Lien « Je réserve », date de fin et délai de « Plus tard » de l'annonce de la BD : `src/bd.ts`.
+  Textes et dessins de la modale : `index.html` (`#bd`).
 - Mouvements des dessins : `src/animations.ts`.
 
 ## Mise en ligne
