@@ -85,7 +85,8 @@ test("les zones à toucher font au moins 44 px", async ({ page, isMobile }) => {
   }
 });
 
-test("ouvrir un thème laisse son titre à sa place", async ({ page }) => {
+test("à la souris, ouvrir un thème laisse son titre à sa place", async ({ page, isMobile }) => {
+  test.skip(isMobile, "au doigt, le thème monte en haut de l'écran (test suivant)");
   await page.goto("./");
   await ouvrir(page, EXS);
   const { titre } = theme(page, DATES);
@@ -96,6 +97,63 @@ test("ouvrir un thème laisse son titre à sa place", async ({ page }) => {
   await titre.click();
   await expect(theme(page, DATES).champ).toBeVisible();
   expect(Math.abs((await titre.boundingBox())!.y - avant)).toBeLessThanOrEqual(2);
+});
+
+/** Le clavier du téléphone couvre environ la moitié basse de l'écran. */
+const AU_DESSUS_DU_CLAVIER = 0.5;
+
+test("au doigt, ouvrir un thème ouvre le clavier dans le champ, visible au-dessus du clavier", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "seulement au doigt");
+  await page.goto("./");
+  const nombre = await page.locator("#themes details").count();
+  // Le premier, un du milieu (avec une question), le dernier.
+  for (const i of [0, 1, DATES, nombre - 1]) {
+    const { titre, champ, details } = theme(page, i);
+    await titre.scrollIntoViewIfNeeded();
+    await titre.tap();
+    await expect(champ).toBeFocused();
+
+    const ecran = page.viewportSize()!.height;
+    const [boiteTitre, boiteChamp] = await Promise.all([titre.boundingBox(), champ.boundingBox()]);
+    expect(boiteTitre!.y, "titre visible en haut").toBeGreaterThanOrEqual(0);
+    expect(boiteTitre!.y, "titre visible en haut").toBeLessThan(ecran * 0.2);
+    // Les premières lignes du champ tiennent au-dessus du clavier.
+    expect(boiteChamp!.y + 60).toBeLessThan(ecran * AU_DESSUS_DU_CLAVIER);
+    const question = details.locator(".theme-sous-titre");
+    if (await question.count()) await expect(question).toBeInViewport();
+
+    // On écrit et on voit ce qu'on écrit.
+    await page.keyboard.type("Ça commence comme ça");
+    await expect(champ).toHaveValue("Ça commence comme ça");
+    await expect(champ).toBeInViewport();
+  }
+});
+
+test("au doigt, toucher un sticker ouvre aussi le clavier dans son thème", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "seulement au doigt");
+  await page.goto("./");
+  const sticker = page.locator(".sticker").first();
+  const cible = Number(await sticker.getAttribute("data-theme-cible"));
+  await sticker.tap();
+  await expect(theme(page, cible).champ).toBeFocused();
+  await expect(theme(page, cible).titre).toBeInViewport();
+});
+
+test("à la souris, ouvrir un thème ne place pas le curseur dans le champ", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "seulement à la souris");
+  await page.goto("./");
+  await theme(page, DATES).titre.click();
+  await expect(theme(page, DATES).champ).toBeVisible();
+  await expect(theme(page, DATES).titre).toBeFocused();
 });
 
 test("en écrivant au clavier, la barre d'envoi ne cache pas la ligne en cours", async ({

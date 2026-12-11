@@ -26,7 +26,10 @@ téléphone, depuis le lien de la bio Instagram.
 - Le texte en cours est gardé sur l'appareil (`localStorage`), car l'alerte « tu quittes la page » ne
   marche pas sur iPhone. Pour rester discret sur un téléphone partagé, il est effacé à l'envoi ou
   avec « Tout effacer », et n'est jamais réaffiché après 24 h.
-- Toucher un thème laisse son titre en place, même si un autre thème se referme au-dessus.
+- Au doigt, ouvrir un thème (ou toucher son sticker) le fait monter en haut de l'écran et ouvre
+  le clavier dans son champ : titre, question et champ restent visibles au-dessus du clavier. Sur
+  téléphone, le dessin passe sous le champ pour que tout tienne. À la souris, le titre touché reste
+  en place, même si un autre thème se referme au-dessus.
 - Pendant qu'on écrit : le champ grandit avec le texte, les dessins s'arrêtent de bouger et, au
   doigt, le bouton d'envoi ne suit plus l'écran (avec le clavier ouvert, il cachait le texte).
 - Un piège à robots (champ invisible `website`) bloque l'envoi s'il est rempli. Il est vidé aussitôt,

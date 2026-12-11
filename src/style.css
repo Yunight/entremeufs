@@ -179,8 +179,10 @@ h2 {
   @apply grid grid-cols-[minmax(0,1fr)] gap-4 px-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6;
 }
 
+/* Sur téléphone, le dessin passe sous le champ : titre, question et champ tiennent au-dessus du
+   clavier. */
 .theme-dessin {
-  @apply mx-auto h-36 w-auto max-w-full object-contain py-1 sm:h-48;
+  @apply order-last mx-auto h-36 w-auto max-w-full object-contain py-1 sm:order-none sm:h-48;
 }
 
 .theme-sous-titre {

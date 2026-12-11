@@ -104,6 +104,21 @@ function ouvrirFenetre(fenetre: HTMLDialogElement): void {
   fenetre.querySelector<HTMLElement>("[autofocus]")?.focus();
 }
 
+const auDoigt = matchMedia("(pointer: coarse)");
+
+/**
+ * Au doigt, un thème qui s'ouvre monte en haut de l'écran et le clavier s'ouvre : titre, question et
+ * champ restent visibles au-dessus du clavier. Le focus doit être donné pendant le toucher même,
+ * sinon l'iPhone n'ouvre pas le clavier. Renvoie `false` à la souris ou au clavier.
+ */
+function ecrireToutDeSuite(theme: HTMLDetailsElement): boolean {
+  const champ = theme.querySelector("textarea");
+  if (!auDoigt.matches || !theme.open || !champ) return false;
+  champ.focus({ preventScroll: true });
+  theme.scrollIntoView({ block: "start", behavior: "instant" });
+  return true;
+}
+
 /** Ouvre ou ferme un thème sans que son titre bouge : l'ancien thème se referme au-dessus. */
 function basculer(theme: HTMLDetailsElement): void {
   const avant = theme.getBoundingClientRect().top;
@@ -179,6 +194,7 @@ for (const sticker of stickers) {
   sticker.addEventListener("click", () => {
     const theme = details[Number(sticker.dataset.themeCible)];
     theme.open = true;
+    if (ecrireToutDeSuite(theme)) return;
     theme.querySelector("summary")?.focus({ preventScroll: true });
     theme.scrollIntoView({ block: "start", behavior: calme ? "instant" : "smooth" });
   });
@@ -192,11 +208,14 @@ for (const theme of details) {
   if (!titre || !champ || !dessin || !vignette) continue;
 
   // Position de la vignette juste avant l'ouverture : c'est de là que part le grand dessin.
+  // Au doigt, la page défile aussitôt : le dessin grandit simplement sur place.
   let depart: DOMRect | undefined;
   titre.addEventListener("click", (evenement) => {
     evenement.preventDefault();
-    depart = theme.open ? undefined : vignette.getBoundingClientRect();
+    const ouverture = !theme.open;
+    depart = ouverture && !auDoigt.matches ? vignette.getBoundingClientRect() : undefined;
     basculer(theme);
+    if (ouverture) ecrireToutDeSuite(theme);
   });
 
   const suivre = (): void => {
