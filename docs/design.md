@@ -40,13 +40,15 @@ téléphone, depuis le lien de la bio Instagram.
 ## Annonce de la BD
 
 - Pour l'instant, elle ne s'ouvre qu'avec `?bd` dans l'adresse
-  (https://yunight.github.io/entremeufs/?bd), à chaque visite, pour la montrer sans l'imposer. Pour
-  l'ouvrir à toutes les visiteuses : `POUR_TOUS = true` dans `src/bd.ts`. Les règles ci-dessous
-  s'appliquent alors.
-- Une modale s'ouvre 1,5 s après l'arrivée (le temps que le logo se pose), jusqu'au jour de sortie
-  (4 février 2027) inclus. Jamais par-dessus quelqu'un qui a déjà commencé à écrire.
-- « Je réserve » ouvre le lien dans un nouvel onglet, et la modale ne revient plus. « Plus tard »,
-  Échap ou un clic à côté la font revenir 3 jours après.
+  (https://yunight.github.io/entremeufs/?bd), pour la montrer sans l'imposer. Pour l'ouvrir à toutes
+  les visiteuses : `POUR_TOUS = true` dans `src/bd.ts`. Elle s'arrête alors après le jour de sortie
+  (4 février 2027) ; avec `?bd`, elle continue.
+- Une fois par jour au plus sur un même appareil (jour du calendrier) : le jour où elle s'est
+  affichée est gardé dans le navigateur (`localStorage`, clé `entremeufs-bd`), quelle que soit la
+  façon de la fermer. Pour la revoir le jour même : une fenêtre de navigation privée.
+- « Je réserve » ouvre le lien dans un nouvel onglet, et la modale ne revient plus sur cet appareil.
+- Elle s'ouvre 1,5 s après l'arrivée (le temps que le logo se pose), jamais par-dessus quelqu'un
+  qui a déjà commencé à écrire.
 - Style « case de BD » : rose bordé de noir avec une ombre pleine, trois dessins qui dépassent, la
   date en tampon noir.
 
@@ -69,7 +71,7 @@ téléphone, depuis le lien de la bio Instagram.
   (`src/rendu.ts`), pour que rien ne bouge au chargement. Chaque thème porte l'identifiant `entry.…` de sa
   question dans le Google Form.
 - Adresse du formulaire : `src/envoi.ts`.
-- Ouverture à toutes (`POUR_TOUS`), lien « Je réserve », date de fin et délai de « Plus tard » de l'annonce de la BD : `src/bd.ts`.
+- Ouverture à toutes (`POUR_TOUS`), lien « Je réserve », date de fin et règle « une fois par jour » de l'annonce de la BD : `src/bd.ts`.
   Textes et dessins de la modale : `index.html` (`#bd`).
 - Mouvements des dessins : `src/animations.ts`.
 

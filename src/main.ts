@@ -11,7 +11,13 @@ import {
   refuser,
   reveiller,
 } from "./animations.ts";
-import { DELAI_OUVERTURE_MS, doitAfficherBd, RESERVATION, retenirChoixBd } from "./bd.ts";
+import {
+  DELAI_OUVERTURE_MS,
+  doitAfficherBd,
+  noterBdVue,
+  noterReservation,
+  RESERVATION,
+} from "./bd.ts";
 import { garderBrouillon, lireBrouillon } from "./brouillon.ts";
 import { envoyer, preparerEnvoi } from "./envoi.ts";
 
@@ -250,16 +256,13 @@ animerVignettes(vignettes);
 // Annonce de la BD, une fois la page posée. Jamais par-dessus quelqu'un qui écrit déjà.
 reserver.href = RESERVATION;
 reserver.addEventListener("click", () => {
-  retenirChoixBd("reserve");
-  bd.close("reserve");
-});
-bd.addEventListener("close", () => {
-  if (bd.returnValue !== "reserve") retenirChoixBd("plus-tard");
+  noterReservation();
+  bd.close();
 });
 if (doitAfficherBd()) {
   setTimeout(() => {
     if (liste.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
-    bd.returnValue = "";
     ouvrirFenetre(bd);
+    noterBdVue();
   }, DELAI_OUVERTURE_MS);
 }

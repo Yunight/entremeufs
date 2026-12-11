@@ -82,3 +82,37 @@ test("la modale ne s'ouvre pas sur quelqu'un qui écrit déjà", async ({ page }
   await expect(page.locator("#bd")).not.toHaveAttribute("open");
   await expect(champ).toBeFocused();
 });
+
+test("une fois par jour au plus : pas au rechargement, de nouveau le lendemain", async ({
+  page,
+}) => {
+  const bd = page.locator("#bd");
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 9, 0));
+  await page.goto("./?bd");
+  await expect(bd).toHaveAttribute("open", "", { timeout: OUVERTURE_MS });
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await expect(bd, "déjà vue aujourd'hui, même sans l'avoir fermée").not.toHaveAttribute("open");
+
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 23, 50));
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await expect(bd).not.toHaveAttribute("open");
+
+  await page.clock.setFixedTime(new Date(2026, 11, 21, 8, 0));
+  await page.reload();
+  await expect(bd).toHaveAttribute("open", "", { timeout: OUVERTURE_MS });
+});
+
+test("après « Je réserve », elle ne revient plus", async ({ page, context }) => {
+  const bd = page.locator("#bd");
+  await page.clock.setFixedTime(new Date(2026, 11, 20, 9, 0));
+  await page.goto("./?bd");
+  await expect(bd).toHaveAttribute("open", "", { timeout: OUVERTURE_MS });
+  await Promise.all([context.waitForEvent("page"), page.locator("#bd-reserver").click()]);
+
+  await page.clock.setFixedTime(new Date(2026, 11, 25, 9, 0));
+  await page.reload();
+  await page.waitForTimeout(2500);
+  await expect(bd).not.toHaveAttribute("open");
+});

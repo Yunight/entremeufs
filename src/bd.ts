@@ -8,47 +8,64 @@ export const RESERVATION =
  */
 export const POUR_TOUS = false;
 
-/** La modale s'arrête le lendemain de la sortie, à minuit (heure de l'appareil). */
+/** Sans `?bd`, la modale s'arrête le lendemain de la sortie, à minuit (heure de l'appareil). */
 const FIN = new Date(2027, 1, 5).getTime();
-const PLUS_TARD_MS = 3 * 24 * 60 * 60 * 1000;
 /** Laisse le logo et les stickers se poser avant d'ouvrir la modale. */
 export const DELAI_OUVERTURE_MS = 1500;
 
 // Préfixée : toutes les pages de yunight.github.io partagent le même stockage.
 const CLE = "entremeufs-bd";
 
-type Choix = { choix: "reserve" | "plus-tard"; date: number };
+/** Ce que l'appareil retient : le moment où la modale s'est affichée, et si on a réservé. */
+type Souvenir = { vue?: number; reserve?: boolean };
 
-function lireChoix(): Choix | null {
+function lireSouvenir(): Souvenir {
   try {
-    return JSON.parse(localStorage.getItem(CLE) ?? "null");
+    const brut = JSON.parse(localStorage.getItem(CLE) ?? "{}");
+    // Ancienne forme ({ choix, date }), d'avant la règle « une fois par jour ».
+    return {
+      vue: brut.vue ?? brut.date,
+      reserve: brut.reserve ?? brut.choix === "reserve",
+    };
   } catch {
-    return null;
+    return {};
   }
 }
 
+function garder(souvenir: Souvenir): void {
+  try {
+    localStorage.setItem(CLE, JSON.stringify(souvenir));
+  } catch {
+    // Stockage bloqué : la modale reviendra à la prochaine visite, tant pis.
+  }
+}
+
+function memeJour(a: number, b: number): boolean {
+  return new Date(a).toDateString() === new Date(b).toDateString();
+}
+
 /**
- * `?bd` dans l'adresse l'ouvre à chaque fois, sans tenir compte de la date ni des choix passés.
- * Sinon, seulement si elle est ouverte à toutes, et avant la sortie. « Je réserve » la fait
- * disparaître pour de bon, « Plus tard » pour 3 jours.
+ * Une fois par jour au plus sur un même appareil (jour du calendrier), et plus jamais après
+ * « Je réserve ». Avec `?bd` dans l'adresse, même avant l'ouverture à toutes et même après la sortie ;
+ * sans, seulement si elle est ouverte à toutes, jusqu'au jour de sortie inclus.
  */
 export function doitAfficherBd(
   maintenant = Date.now(),
   adresse = location.search,
   pourTous = POUR_TOUS,
 ): boolean {
-  if (new URLSearchParams(adresse).has("bd")) return true;
-  if (!pourTous || maintenant >= FIN) return false;
-  const souvenir = lireChoix();
-  if (souvenir?.choix === "reserve") return false;
-  if (souvenir?.choix === "plus-tard") return maintenant - souvenir.date >= PLUS_TARD_MS;
-  return true;
+  const apercu = new URLSearchParams(adresse).has("bd");
+  if (!apercu && (!pourTous || maintenant >= FIN)) return false;
+  const { vue, reserve } = lireSouvenir();
+  if (reserve) return false;
+  return vue === undefined || !memeJour(vue, maintenant);
 }
 
-export function retenirChoixBd(choix: Choix["choix"], maintenant = Date.now()): void {
-  try {
-    localStorage.setItem(CLE, JSON.stringify({ choix, date: maintenant }));
-  } catch {
-    // Stockage bloqué : la modale reviendra à la prochaine visite, tant pis.
-  }
+/** À l'ouverture : la modale compte pour la journée, quelle que soit la façon de la fermer. */
+export function noterBdVue(maintenant = Date.now()): void {
+  garder({ ...lireSouvenir(), vue: maintenant });
+}
+
+export function noterReservation(): void {
+  garder({ ...lireSouvenir(), reserve: true });
 }
