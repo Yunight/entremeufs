@@ -105,6 +105,9 @@ function ouvrirFenetre(fenetre: HTMLDialogElement): void {
 }
 
 const auDoigt = matchMedia("(pointer: coarse)");
+/** Part de l'écran laissée libre par le clavier, et hauteur des premières lignes du champ. */
+const HAUT_LIBRE = 0.5;
+const PREMIERES_LIGNES = 64;
 
 /**
  * Au doigt, un thème qui s'ouvre monte en haut de l'écran et le clavier s'ouvre : titre, question et
@@ -116,6 +119,11 @@ function ecrireToutDeSuite(theme: HTMLDetailsElement): boolean {
   if (!auDoigt.matches || !theme.open || !champ) return false;
   champ.focus({ preventScroll: true });
   theme.scrollIntoView({ block: "start", behavior: "instant" });
+  // Petit écran : si les premières lignes du champ tomberaient sous le clavier (environ la moitié
+  // basse), on remonte encore, quitte à cacher le haut du titre. Le champ passe avant.
+  const depassement =
+    champ.getBoundingClientRect().top + PREMIERES_LIGNES - innerHeight * HAUT_LIBRE;
+  if (depassement > 0) window.scrollBy({ top: depassement, behavior: "instant" });
   return true;
 }
 

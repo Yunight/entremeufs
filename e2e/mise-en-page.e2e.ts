@@ -118,12 +118,17 @@ test("au doigt, ouvrir un thème ouvre le clavier dans le champ, visible au-dess
 
     const ecran = page.viewportSize()!.height;
     const [boiteTitre, boiteChamp] = await Promise.all([titre.boundingBox(), champ.boundingBox()]);
-    expect(boiteTitre!.y, "titre visible en haut").toBeGreaterThanOrEqual(0);
-    expect(boiteTitre!.y, "titre visible en haut").toBeLessThan(ecran * 0.2);
-    // Les premières lignes du champ tiennent au-dessus du clavier.
-    expect(boiteChamp!.y + 60).toBeLessThan(ecran * AU_DESSUS_DU_CLAVIER);
-    const question = details.locator(".theme-sous-titre");
-    if (await question.count()) await expect(question).toBeInViewport();
+    // Les premières lignes du champ tiennent toujours au-dessus du clavier.
+    expect(boiteChamp!.y).toBeGreaterThanOrEqual(0);
+    expect(boiteChamp!.y + 60).toBeLessThanOrEqual(ecran * AU_DESSUS_DU_CLAVIER);
+    if (ecran >= 700) {
+      // Sur un téléphone courant, comme sur la maquette : titre en haut, dessin, puis le champ.
+      expect(boiteTitre!.y, "titre visible en haut").toBeGreaterThanOrEqual(0);
+      expect(boiteTitre!.y, "titre visible en haut").toBeLessThan(ecran * 0.2);
+      await expect(details.locator(".theme-dessin")).toBeInViewport();
+      const question = details.locator(".theme-sous-titre");
+      if (await question.count()) await expect(question).toBeInViewport();
+    }
 
     // On écrit et on voit ce qu'on écrit.
     await page.keyboard.type("Ça commence comme ça");
