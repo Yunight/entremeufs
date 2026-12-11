@@ -48,7 +48,7 @@ html:has([data-pret]) {
 
 /* Hors @layer : ces règles doivent passer devant celles de daisyUI. */
 .page {
-  @apply min-h-dvh lg:grid lg:grid-cols-[minmax(22rem,40%)_1fr];
+  @apply min-h-dvh lg:grid lg:grid-cols-[minmax(22rem,40%)_minmax(0,1fr)];
 }
 
 /* Panneau rose : le logo, façon une de magazine, avec des dessins collés autour. */
@@ -176,7 +176,7 @@ h2 {
 }
 
 .theme-contenu {
-  @apply grid gap-4 px-0 sm:grid-cols-[11rem_1fr] sm:gap-6;
+  @apply grid grid-cols-[minmax(0,1fr)] gap-4 px-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6;
 }
 
 .theme-dessin {
@@ -187,8 +187,10 @@ h2 {
   @apply mb-3 font-voix text-lg leading-snug italic;
 }
 
+/* Coupe aussi un mot sans fin (lien, « ffffff… ») : sinon le champ, qui grandit avec son texte,
+   élargit toute la page. */
 .theme .textarea {
-  @apply field-sizing-content min-h-39 border-neutral bg-white text-base-content placeholder:text-[#6b5a66] aria-invalid:border-error;
+  @apply field-sizing-content min-h-39 wrap-anywhere border-neutral bg-white text-base-content placeholder:text-[#6b5a66] aria-invalid:border-error;
 }
 
 .theme-erreur {
