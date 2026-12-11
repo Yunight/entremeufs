@@ -70,8 +70,30 @@ téléphone, depuis le lien de la bio Instagram.
   Textes et dessins de la modale : `index.html` (`#bd`).
 - Mouvements des dessins : `src/animations.ts`.
 
+## Tests
+
+- `pnpm test` : la logique (envoi, brouillon, règles de la modale), en quelques millisecondes.
+- `pnpm test:e2e` : la page construite, dans de vrais navigateurs, sur 4 tailles d'écran (ordinateur,
+  petit ordinateur, téléphone, petit téléphone de 320 px), plus Safari sur iPhone sur GitHub. Rien
+  ne part au vrai Google Form. Les tests vérifient :
+  - que rien ne dépasse de l'écran sur les côtés, avec des textes pièges (mot sans fin, lien collé,
+    emojis, 40 lignes), chaque thème ouvert, la modale ouverte et pendant les animations ;
+  - que le champ reste dans sa colonne et grandit au lieu de défiler ;
+  - les parcours : envoi, envoi vide, panne réseau, piège à robots, brouillon, « Tout effacer »,
+    clavier, stickers, modale de la BD ;
+  - les zones à toucher (44 px minimum), le focus dans les fenêtres, l'accessibilité (axe) ;
+  - qu'aucune erreur JavaScript ni fichier introuvable n'apparaît.
+- Le site de test est servi sous `/entremeufs/` comme sur GitHub Pages, et aussi à la racine
+  (`E2E_PREFIXE=/`) comme sur un sous-domaine.
+- Sur GitHub, ces tests tournent avant chaque mise en ligne (rien n'est publié s'ils échouent) et
+  sur chaque autre branche.
+
 ## Mise en ligne
 
 GitHub Pages : https://yunight.github.io/entremeufs/. Chaque envoi sur la branche `main` relance les
-tests puis publie la page. En cas de changement de domaine, mettre à jour les balises `og:` dans
-`index.html`.
+tests puis publie la page.
+
+En cas de changement de domaine (sous-domaine du site du podcast, par exemple) : les adresses de la
+page sont relatives, elle marche telle quelle (testé). Seules les balises `og:` d'`index.html`
+(aperçu du lien sur Instagram, WhatsApp…) doivent porter la nouvelle adresse. Les brouillons et les
+choix faits dans la modale, gardés par le navigateur, ne suivent pas d'un domaine à l'autre.

@@ -284,9 +284,11 @@ main footer {
   }
 }
 
+/* 0 et non 1 ms : daisyUI rend une fenêtre visible d'un coup (0 s) pour que le focus puisse s'y
+   poser. Avec 1 ms, elle était encore invisible à l'ouverture et le focus restait derrière. */
 @media (prefers-reduced-motion: reduce) {
   * {
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;
   }
 }
 
@@ -346,6 +348,25 @@ main footer {
 
 .bd-accroche {
   @apply font-voix text-xl text-balance italic;
+}
+
+/* Écrans peu hauts (petits téléphones) : tout se resserre pour que la case tienne en entier. */
+@media (max-height: 40rem) {
+  .bd-boite {
+    @apply mt-12 pt-8;
+
+    h2 {
+      @apply text-4xl;
+    }
+  }
+
+  .bd-dessins {
+    @apply -top-16;
+
+    img {
+      @apply h-20;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

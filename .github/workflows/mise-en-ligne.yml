@@ -28,6 +28,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      # Comme en ligne (sous /entremeufs/), avec Safari en plus de Chrome.
+      - run: pnpm test:e2e
+      # Comme sur un sous-domaine, servie à la racine.
+      - run: pnpm test:e2e --project telephone --project iphone
+        env:
+          E2E_PREFIXE: /
       - run: pnpm build
       - uses: actions/upload-pages-artifact@v5
         with:

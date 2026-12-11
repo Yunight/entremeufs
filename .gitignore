@@ -25,3 +25,7 @@ dist-ssr
 
 # Réglages locaux de Claude Code
 .claude
+
+# Résultats des tests navigateur
+test-results
+playwright-report
