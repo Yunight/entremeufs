@@ -297,7 +297,7 @@ main footer {
   @apply relative mt-16 overflow-visible border-4 border-neutral bg-primary pt-10 sm:pt-12 text-center text-primary-content shadow-[0.5rem_0.5rem_0_#141114];
 
   h2 {
-    @apply text-5xl leading-none text-balance uppercase sm:text-6xl;
+    @apply mt-1 text-[2.75rem] leading-none text-balance uppercase sm:text-6xl;
   }
 
   #bd-texte {
@@ -343,7 +343,7 @@ main footer {
 }
 
 .bd-accroche {
-  @apply font-voix text-xl italic;
+  @apply font-voix text-xl text-balance italic;
 }
 
 @media (prefers-reduced-motion: no-preference) {
