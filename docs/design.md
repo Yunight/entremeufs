@@ -36,6 +36,10 @@ téléphone, depuis le lien de la bio Instagram.
 
 ## Annonce de la BD
 
+- Pour l'instant, elle ne s'ouvre qu'avec `?bd` dans l'adresse
+  (https://yunight.github.io/entremeufs/?bd), à chaque visite, pour la montrer sans l'imposer. Pour
+  l'ouvrir à toutes les visiteuses : `POUR_TOUS = true` dans `src/bd.ts`. Les règles ci-dessous
+  s'appliquent alors.
 - Une modale s'ouvre 1,5 s après l'arrivée (le temps que le logo se pose), jusqu'au jour de sortie
   (4 février 2027) inclus. Jamais par-dessus quelqu'un qui a déjà commencé à écrire.
 - « Je réserve » ouvre le lien dans un nouvel onglet, et la modale ne revient plus. « Plus tard »,
@@ -62,7 +66,7 @@ téléphone, depuis le lien de la bio Instagram.
   (`src/rendu.ts`), pour que rien ne bouge au chargement. Chaque thème porte l'identifiant `entry.…` de sa
   question dans le Google Form.
 - Adresse du formulaire : `src/envoi.ts`.
-- Lien « Je réserve », date de fin et délai de « Plus tard » de l'annonce de la BD : `src/bd.ts`.
+- Ouverture à toutes (`POUR_TOUS`), lien « Je réserve », date de fin et délai de « Plus tard » de l'annonce de la BD : `src/bd.ts`.
   Textes et dessins de la modale : `index.html` (`#bd`).
 - Mouvements des dessins : `src/animations.ts`.
 
