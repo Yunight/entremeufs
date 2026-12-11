@@ -98,6 +98,12 @@ function occuper(oui: boolean): void {
   }
 }
 
+/** `autofocus` seul ne suffit pas à Safari : le focus y est posé à la main. */
+function ouvrirFenetre(fenetre: HTMLDialogElement): void {
+  fenetre.showModal();
+  fenetre.querySelector<HTMLElement>("[autofocus]")?.focus();
+}
+
 /** Ouvre ou ferme un thème sans que son titre bouge : l'ancien thème se referme au-dessus. */
 function basculer(theme: HTMLDetailsElement): void {
   const avant = theme.getBoundingClientRect().top;
@@ -157,7 +163,7 @@ encore.addEventListener("click", () => {
 
 trouver("effacer").addEventListener("click", () => {
   confirmer.returnValue = "";
-  confirmer.showModal();
+  ouvrirFenetre(confirmer);
 });
 confirmer.addEventListener("close", () => {
   if (confirmer.returnValue !== "effacer") return;
@@ -227,6 +233,6 @@ if (doitAfficherBd()) {
   setTimeout(() => {
     if (liste.contains(document.activeElement) || document.querySelector("dialog[open]")) return;
     bd.returnValue = "";
-    bd.showModal();
+    ouvrirFenetre(bd);
   }, DELAI_OUVERTURE_MS);
 }
